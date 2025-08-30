@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet Pink Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.6);
+            font-size: 20px;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .music-player {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            border: 2px solid rgba(255, 182, 193, 0.3);
+        }
+
+        .player-title {
+            font-size: 28px;
+            color: #d63384;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.3);
+        }
+
+        .song-title {
+            font-size: 18px;
+            color: #e91e63;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .album-art {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff69b4, #ffb6c1, #ffc0cb);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.4);
+            animation: spin 20s linear infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .album-art::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .album-art.playing {
+            animation-play-state: running;
+        }
+
+        .album-art.paused {
+            animation-play-state: paused;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-btn {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .play-btn {
+            width: 80px;
+            height: 80px;
+            font-size: 30px;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 182, 193, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            color: #d63384;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .volume-slider {
+            width: 100px;
+            height: 6px;
+            background: rgba(255, 182, 193, 0.3);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .volume-icon {
+            color: #d63384;
+            font-size: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            background: linear-gradient(45deg, #ffb6c1, #ffc0cb);
+            color: #d63384;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 182, 193, 0.5);
+        }
+
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 182, 193, 0.4);
+        }
+
+        .status {
+            color: #e91e63;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts"></div>
+    
+    <div class="music-player">
+        <h1 class="player-title">;P</h1>
+        <div class="song-title">"Your Song" by Parokya ni Edgar</div>
+        
+        <div class="album-art paused">
+            ♪
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="previousTrack()">⏮</button>
+            <button class="control-btn play-btn" onclick="togglePlay()" id="playBtn">▶</button>
+            <button class="control-btn" onclick="nextTrack()">⏭</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" onclick="seek(event)">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-display">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+        
+        <div class="volume-container">
+            <span class="volume-icon">🔊</span>
+            <input type="range" class="volume-slider" min="0" max="100" value="70" id="volumeSlider">
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <input type="file" class="file-input" id="fileInput" accept="audio/*">
+        </div>
+        
+        <div class="status" id="status">Ready to play "Your Song" by Parokya ni Edgar</div>
+    </div>
+
+    <audio id="audioPlayer" preload="auto"></audio>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const progressFill = document.getElementById('progressFill');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        const durationDisplay = document.getElementById('duration');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const fileInput = document.getElementById('fileInput');
+        const status = document.getElementById('status');
+        const albumArt = document.querySelector('.album-art');
+        const songTitleElement = document.querySelector('.song-title');
+        
+        let isPlaying = false;
+        let currentTrackIndex = 0;
+        
+        // Playlist - You can easily modify these titles and filenames
+        const playlist = [
+            {
+                title: 'Your Song',
+                filename: 'your-song-parokya-ni-edgar.mp3'
+            },
+            {
+                title: 'Kay Tagal Kitang Hinintay',
+                filename: 'KAYTAGAL.mp3'
+            },
+            {
+                title: 'We Could Happen',
+                filename: 'wecouldhappen.mp3'
+            }
+        ];
+        
+        function loadTrack(index) {
+            const track = playlist[index];
+            audioPlayer.src = track.filename;
+            songTitleElement.textContent = track.title;
+            status.textContent = `Loading ${track.title}...`;
+            progressFill.style.width = '0%';
+            currentTimeDisplay.textContent = '0:00';
+            
+            // Reset play state
+            if (isPlaying) {
+                playBtn.innerHTML = '⏸';
+                albumArt.classList.add('playing');
+                albumArt.classList.remove('paused');
+            } else {
+                playBtn.innerHTML = '▶';
+                albumArt.classList.remove('playing');
+                albumArt.classList.add('paused');
+            }
+        }
+        
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '♡';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 6 + 's';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            document.querySelector('.floating-hearts').appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 7000);
+        }
+        
+        // Create hearts periodically
+        setInterval(createHeart, 1500);
+        
+        // File input handler
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                audioPlayer.src = url;
+                status.textContent = `Loaded: ${file.name}`;
+                songTitleElement.textContent = file.name.replace('.mp3', '').replace('.wav', '').replace('.m4a', '');
+            }
+        });
+        
+        // Load initial track
+        loadTrack(currentTrackIndex);
+        
+        audioPlayer.addEventListener('canplay', () => {
+            status.textContent = 'Ready to play!';
+        });
+        
+        audioPlayer.addEventListener('error', () => {
+            status.textContent = `Audio file not found. Please add ${playlist[currentTrackIndex].filename} or use file picker.`;
+        });
+        
+        function togglePlay() {
+            if (isPlaying) {
+                audioPlayer.pause();
+                playBtn.innerHTML = '▶';
+                albumArt.classList.remove('playing');
+                albumArt.classList.add('paused');
+                isPlaying = false;
+            } else {
+                audioPlayer.play().then(() => {
+                    playBtn.innerHTML = '⏸';
+                    albumArt.classList.remove('paused');
+                    albumArt.classList.add('playing');
+                    isPlaying = true;
+                }).catch(() => {
+                    status.textContent = 'Unable to play. Please check if the audio file exists.';
+                });
+            }
+        }
+        
+        function previousTrack() {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                audioPlayer.play();
+            }
+        }
+        
+        function nextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                audioPlayer.play();
+            }
+        }
+        
+        function seek(event) {
+            const progressBar = event.currentTarget;
+            const clickX = event.offsetX;
+            const width = progressBar.offsetWidth;
+            const percentage = clickX / width;
+            audioPlayer.currentTime = percentage * audioPlayer.duration;
+        }
+        
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Audio event listeners
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (audioPlayer.duration) {
+                const percentage = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = percentage + '%';
+                currentTimeDisplay.textContent = formatTime(audioPlayer.currentTime);
+            }
+        });
+        
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            durationDisplay.textContent = formatTime(audioPlayer.duration);
+        });
+        
+        audioPlayer.addEventListener('ended', () => {
+            // Auto-play next track when current song ends
+            nextTrack();
+        });
+        
+        // Volume control
+        volumeSlider.addEventListener('input', (e) => {
+            audioPlayer.volume = e.target.value / 100;
+        });
+        
+        // Set initial volume
+        audioPlayer.volume = 0.7;
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                nextTrack();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                previousTrack();
+            }
+        });
+        
+        // Drag and drop functionality
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            document.body.style.background = 'linear-gradient(135deg, #ff69b4 0%, #ff1493 50%, #ff69b4 100%)';
+        });
+        
+        document.addEventListener('dragleave', (e) => {
+            if (!e.relatedTarget) {
+                document.body.style.background = 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%)';
+            }
+        });
+        
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            document.body.style.background = 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%)';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('audio/')) {
+                const url = URL.createObjectURL(files[0]);
+                audioPlayer.src = url;
+                status.textContent = `Loaded: ${files[0].name}`;
+                songTitleElement.textContent = files[0].name.replace('.mp3', '').replace('.wav', '').replace('.m4a', '');
+            }
+        });
+    </script>
+</body>
+</html>
